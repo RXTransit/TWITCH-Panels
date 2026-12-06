@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stream scenes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--base:#100a2e;--panel:#2a1b6b;--steel:#37e6ff;--copper:#ff4fa3;--sun:#ffc93c;--pale:#f6f4ff;
+--head:"Chakra Petch","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--base:#100a2e}}
+:root[data-theme="dark"]{--base:#100a2e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--base);color:var(--pale);font-family:var(--body);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
+background:radial-gradient(circle at 12% 8%,#ff4fa355 0%,transparent 45%),radial-gradient(circle at 92% 95%,#37e6ff44 0%,transparent 50%),radial-gradient(ellipse at 50% 45%,#3a1f8f 0%,var(--base) 75%)}
+.scene{position:absolute;inset:0;display:none;padding:90px 120px}
+.scene.on{display:flex;flex-direction:column;justify-content:center}
+.frame{position:absolute;inset:48px;border:4px solid var(--steel);border-radius:6px;box-shadow:0 0 28px #37e6ff99,inset 0 0 28px #ff4fa355;pointer-events:none}
+.bolt{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun)}
+.bolt.a{left:64px;top:64px}.bolt.b{right:64px;top:64px}.bolt.c{left:64px;bottom:64px}.bolt.d{right:64px;bottom:64px}
+.name{font-family:var(--head);font-weight:500;font-size:40px;color:var(--steel);letter-spacing:.04em}
+h1{font-family:var(--head);font-weight:700;font-size:210px;line-height:.95;letter-spacing:-.01em;margin:26px 0 40px;color:var(--sun);background:linear-gradient(95deg,#ffc93c 0%,#ff4fa3 55%,#37e6ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:12px}
+.sub{font-size:44px;color:var(--pale);max-width:1100px;line-height:1.35}
+.readout{position:absolute;right:120px;bottom:120px;background:var(--panel);border:3px solid var(--copper);border-radius:6px;padding:26px 46px;text-align:center}
+.readout small{display:block;font-size:26px;color:var(--steel);margin-bottom:6px}
+.readout b{font-family:var(--head);font-size:120px;font-weight:700;color:var(--sun);font-variant-numeric:tabular-nums}
+.loader{position:absolute;left:120px;right:120px;bottom:100px;height:44px;border:4px solid var(--steel);border-radius:26px;background:var(--panel);overflow:hidden;box-shadow:0 0 24px #37e6ff88}
+.loader::before{content:"";position:absolute;top:0;bottom:0;left:-35%;width:35%;border-radius:26px;background:linear-gradient(90deg,#ffc93c,#ff4fa3,#37e6ff);animation:slide 1.8s linear infinite}
+
+@keyframes slide{to{left:100%}}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--copper);margin-right:18px;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.links{display:flex;gap:28px;margin-top:10px}
+.links span{background:var(--panel);border:2px solid var(--steel);border-radius:6px;padding:18px 34px;font-size:36px}
+.links span i{font-style:normal;color:var(--copper);font-weight:500}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .2s;z-index:5}
+body:hover #nav,#nav:focus-within{opacity:1}
+#nav a{font:500 14px var(--body);color:var(--pale);background:#0c161bcc;border:1px solid var(--steel);border-radius:4px;padding:8px 14px;text-decoration:none}
+#nav a:focus-visible{outline:2px solid var(--copper)}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.loader::before{animation:none;left:32%}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="scene" id="starting">
+    <div class="frame"></div><i class="bolt a"></i><i class="bolt b"></i><i class="bolt c"></i><i class="bolt d"></i>
+    <p class="name" data-name></p>
+    <h1>Starting<br>soon</h1>
+    <p class="sub">Warming up the machines. Grab a drink and get comfortable in chat.</p>
+    <div class="readout"><small>Going live in</small><b id="count">05:00</b></div>
+  </section>
+
+  <section class="scene" id="brb">
+    <div class="frame"></div><i class="bolt a"></i><i class="bolt b"></i><i class="bolt c"></i><i class="bolt d"></i>
+    <div class="loader" role="presentation"></div>
+    <p class="name" data-name></p>
+    <h1>Be right<br>back</h1>
+    <p class="sub"><span class="dot"></span>Probably somewhere in space and time.<br>Eating food<br>or Technical Difficulties</p>
+  </section>
+
+  <section class="scene" id="ending">
+    <div class="frame"></div><i class="bolt a"></i><i class="bolt b"></i><i class="bolt c"></i><i class="bolt d"></i>
+    <p class="name" data-name></p>
+    <h1>Thanks for<br>watching</h1>
+    <p class="sub">Powering down for tonight. See you at the next stream.</p>
+    <div class="links" style="margin-top:50px">
+      <span><i>Twitch</i> twitch.tv/mscottrx</span><span><i>YouTube</i> @mscottrx</span><span><i>Instagram</i> @mscott_rx</span>
+    </div>
+  </section>
+</div>
+
+<nav id="nav" aria-label="Scenes">
+  <a href="#starting">Starting soon</a><a href="#brb">Be right back</a><a href="#ending">Stream ending</a>
+</nav>
+
+<script>
+var CHANNEL_NAME = "mscottrx";   // edit me
+var COUNTDOWN_MINUTES = 5;                  // edit me
+var ids = ["starting","brb","ending"];
+document.querySelectorAll("[data-name]").forEach(function(e){e.textContent = CHANNEL_NAME;});
+
+function fit(){
+  var s = Math.min(innerWidth/1920, innerHeight/1080);
+  document.getElementById("stage").style.transform = "translate(-50%,-50%) scale(" + s + ")";
+}
+function show(){
+  var h = location.hash.replace("#","");
+  if (ids.indexOf(h) < 0) h = "starting";
+  ids.forEach(function(id){ document.getElementById(id).classList.toggle("on", id === h); });
+}
+addEventListener("resize", fit);
+addEventListener("hashchange", show);
+fit(); show();
+
+var end = Date.now() + COUNTDOWN_MINUTES*60000;
+setInterval(function(){
+  var left = Math.max(0, Math.round((end - Date.now())/1000));
+  var m = String(Math.floor(left/60)).padStart(2,"0"), s = String(left%60).padStart(2,"0");
+  document.getElementById("count").textContent = m + ":" + s;
+}, 500);
+</script>
+</body>
+</html>
